@@ -1,0 +1,76 @@
+# nanoLLM 训练配置文件
+# 用法: python train.py --config config/train_config.yaml
+
+# ===== 模型配置 =====
+model:
+  name: "108m"         # 26m | 108m | 200m | 350m
+  init_weights: true   # 是否随机初始化权重
+
+# ===== 训练数据 =====
+data:
+  path: "data/train"                # 训练数据路径（tokenized .bin 文件）
+  val_path: "data/val"              # 验证数据路径
+  max_seq_len: 1024                  # 序列长度（需与模型 config 一致）
+  val_split: 0.01                   # 验证集比例（如果没有独立验证集）
+
+# ===== 训练超参数 =====
+training:
+  # Batch
+  batch_size: 4                      # 每 GPU 的 batch size
+  gradient_accumulation_steps: 32   # 梯度累积步数
+  effective_batch: 131072           # 有效 tokens 每步 = batch * seq_len * accum = 4*1024*32
+
+  # 学习率
+  learning_rate: 4e-4                # 峰值学习率
+  min_learning_rate: 0               # 最小学习率
+  weight_decay: 0.1                 # AdamW 权重衰减
+  beta1: 0.9
+  beta2: 0.95
+  max_grad_norm: 1.0                # 梯度裁剪阈值
+
+  # WSD 调度器参数
+  scheduler: "wsd"                  # wsd | cosine | constant
+  warmup_steps: 2000                # Warmup 步数
+  stable_ratio: 0.8                 # Stable 阶段占总 token 比例
+  decay_ratio: 0.2                  # Decay 阶段占总 token 比例
+
+  # 精度
+  dtype: "fp16"                     # fp16 | bf16 | fp32 (GTX1080/RTX2060 无 bf16，用 fp16)
+  amp: true                         # 自动混合精度
+
+  # 总训练量
+  max_tokens: 5_000_000_000         # 总训练 token 数（5B）
+  max_steps: -1                     # 如果 >0，覆盖 max_tokens 的步数计算
+
+  # Checkpoint
+  save_every_steps: 1000            # 每 N 步保存一次
+  save_every_tokens: 500_000_000    # 每 N token 保存一次
+  keep_last_k: 3                    # 保留最近 K 个 checkpoint
+  resume_from: ""                   # 断点续训的 checkpoint 路径
+
+  # 日志
+  log_every_steps: 10               # 每 N 步打印一次日志
+  eval_every_steps: 500             # 每 N 步验证一次
+
+# ===== 硬件优化 =====
+optimization:
+  gradient_checkpointing: true      # 激活检查点（显存换计算）
+  flash_attention: false            # FlashAttention（Pascal/Turing 不支持）
+  compile: false                    # torch.compile（需要 PyTorch 2.0+）
+  num_workers: 2                    # DataLoader 工作进程数
+  prefetch_factor: 2                # 预取因子
+
+# ===== FSDP =====
+fsdp:
+  enabled: false                    # 单 GPU 场景不需要 FSDP
+  sharding_strategy: "FULL_SHARD"   # FULL_SHARD | SHARD_GRAD_OP | NO_SHARD
+  cpu_offload: false                # CPU offload（仅在显存不足时启用）
+
+# ===== 日志 =====
+logging:
+  use_wandb: false                  # 使用 Weights & Biases
+  wandb_project: "nanoLLM"
+  wandb_run_name: ""
+  tensorboard: true                 # 使用 TensorBoard
+  tensorboard_dir: "logs/tb"
+  output_dir: "checkpoints"         # 模型保存目录

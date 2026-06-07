@@ -1,0 +1,15 @@
+# nanoLLM — Docker 忽略
+.git
+.gitignore
+*.pyc
+__pycache__/
+.venv
+venv/
+env/
+data/raw/
+data/train/
+checkpoints/
+logs/
+.cache/
+.huggingface/
+.DS_Store

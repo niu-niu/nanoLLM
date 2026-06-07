@@ -1,0 +1,30 @@
+# nanoLLM 依赖
+# ============================================================
+# 核心（必须）
+torch>=2.0.0
+numpy>=1.22
+tqdm>=4.60
+
+# Transformers（模型定义 + 推理）
+transformers>=4.36.0
+
+# 数据准备（可选 — 按需安装）
+# tokenizers>=0.15.0        # BPE tokenizer 训练
+# datasets>=2.14.0          # HuggingFace 数据集
+# pyyaml>=6.0               # 配置文件
+
+# 训练日志（可选）
+# tensorboard>=2.14.0       # 训练可视化
+# wandb>=0.16.0             # Weights & Biases
+
+# 量化（可选 — 推理加速）
+# bitsandbytes>=0.41.0      # QLoRA 微调
+# autoawq>=0.2.0            # AWQ 量化
+
+# CPU 推理（可选）
+# llama-cpp-python>=0.2.0   # llama.cpp GGUF 推理
+
+# 对齐训练（可选）
+# peft>=0.7.0               # LoRA/QLoRA
+# trl>=0.8.0                # SFT/DPO/ORPO
+# accelerate>=0.25.0        # 分布式训练

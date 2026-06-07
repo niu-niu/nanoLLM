@@ -1,0 +1,51 @@
+# ============================================================
+# nanoLLM — Docker Compose 配置
+# ============================================================
+# 用法:
+#   docker compose build     # 构建镜像
+#   docker compose up -d     # 启动（后台）
+#   docker compose exec nanollm python sft_train.py --mode full
+#   docker compose exec nanollm python inference.py --mode interactive
+#   docker compose down      # 停止
+# ============================================================
+
+version: "3.9"
+
+services:
+  nanollm:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: nanollm:latest
+    container_name: nanollm
+
+    # ── GPU 支持 ──
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+    # ── 卷挂载：代码 + 数据 + 模型 ──
+    volumes:
+      - .:/workspace                    # 项目代码
+      - ./data:/workspace/data          # 数据
+      - ./checkpoints:/workspace/checkpoints  # 模型权重
+      - ./logs:/workspace/logs          # 日志
+
+    # ── 环境 ──
+    environment:
+      - CUDA_VISIBLE_DEVICES=0          # 使用第一张 GPU
+      - PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:128  # 显存碎片优化
+      - TRANSFORMERS_CACHE=/workspace/.cache/huggingface
+      - HF_HOME=/workspace/.cache/huggingface
+
+    # ── 交互模式（保持运行） ──
+    stdin_open: true
+    tty: true
+    command: /bin/bash
+
+    # ── 工作目录 ──
+    working_dir: /workspace
